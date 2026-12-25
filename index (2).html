@@ -1,0 +1,96 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Max Variant A1</title>
+<meta name="claude:search" content="A 60-minute English practice test with 17 tasks on grammar, vocabulary, reading and writing. You answer, finish, and see your percentage and correct answers. Green mobile quiz layout with Russian or Uzbek hints.">
+<style>
+:root{color-scheme:light;--bg:#f3f5fa;--card:#fff;--ink:#202b3c;--mut:#667085;--g:#04a63c;--soft:#dcf5e3;--line:#d5dbe5;--bad:#d32626;--gold:#e5a800;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10161f;--card:#1b2431;--ink:#eef2f8;--mut:#a3aec0;--soft:#163b27;--line:#384558}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10161f;--card:#1b2431;--ink:#eef2f8;--mut:#a3aec0;--soft:#163b27;--line:#384558}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--g);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header button{background:#fff;color:var(--bad);border:0;border-radius:8px;width:34px;height:34px;font-size:20px}
+main{max-width:620px;margin:auto;padding:12px 12px 90px}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
+.nums{display:flex;flex-wrap:wrap;gap:6px}.nums button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.nums .part{border-color:var(--g)}.nums .done{background:var(--g);border-color:var(--g);color:#fff}.nums .cur{outline:3px solid var(--gold)}
+.sec{background:var(--soft);border-radius:10px;padding:6px 12px;color:var(--ink);font-weight:700}
+small{color:var(--mut);display:block}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px 8px;max-width:100%}
+input{width:9.5em}input.w,textarea{width:100%}textarea{min-height:130px}
+.opt{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:3px 12px;margin:3px}
+.opt.on{background:var(--g);border-color:var(--g);color:#fff}
+.ok{border-color:var(--g)!important}.no{border-color:var(--bad)!important}
+.fix{color:var(--g);font-weight:700}.x{color:var(--bad);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);display:flex;gap:10px}
+.btn{flex:1;font:700 16px system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:#fff}.btn.alt{background:var(--card);color:var(--ink)}.btn:disabled{opacity:.35}
+.res{text-align:center;color:#fff;font-size:20px;font-weight:700}.res b{font-size:52px;display:block}
+</style></head><body><div id="app"></div><script>
+const L={ru:{start:'Начать',cont:'Продолжить',info:'17 заданий, 105 баллов, 60 минут. Ответы сохраняются на этом устройстве.',prev:'Назад',next:'Далее',fin:'Завершить',saved:'Сохранено',empty:'Не заполнены задания: ',all:'Все задания заполнены.',sure:'Сдать тест? Изменить ответы потом будет нельзя.',back:'Вернуться',five:'Осталось меньше 5 минут',fail:'Провал',pass:'Прошёл',gold:'Золотой результат',check:'Проверить ответы',again:'Пройти заново',you:'Ваш ответ',right:'Правильно',none:'нет ответа',score:'Баллы',res:'К результату',exit:'Выйти на главную? Время продолжит идти.',w:'Слов',est:'Оценка письма примерная: по числу слов, предложениям и словам о здоровье. Грамматика не проверяется.',sample:'Пример ответа'},
+uz:{start:'Boshlash',cont:'Davom etish',info:'17 ta topshiriq, 105 ball, 60 daqiqa. Javoblar shu qurilmada saqlanadi.',prev:'Orqaga',next:'Keyingi',fin:'Tugatish',saved:'Saqlandi',empty:'To‘ldirilmagan topshiriqlar: ',all:'Hamma topshiriqlar to‘ldirilgan.',sure:'Testni topshirasizmi? Keyin javoblarni o‘zgartirib bo‘lmaydi.',back:'Qaytish',five:'5 daqiqadan kam vaqt qoldi',fail:'Yiqildingiz',pass:'O‘tdingiz',gold:'Oltin natija',check:'Javoblarni tekshirish',again:'Qayta ishlash',you:'Javobingiz',right:'To‘g‘ri javob',none:'javob yo‘q',score:'Ball',res:'Natijaga',exit:'Bosh sahifaga chiqasizmi? Vaqt davom etadi.',w:'So‘zlar',est:'Yozma ish bahosi taxminiy: so‘zlar, gaplar va sog‘liqqa oid so‘zlar bo‘yicha. Grammatika tekshirilmaydi.',sample:'Namuna javob'}};
+const q=(t,a,o)=>({t,a:a.split('|'),o:o&&o.split('|')}),tf=(t,a)=>q(t+' _',a,'TRUE|FALSE');
+const T=(s,en,ru,uz,items,text,type)=>({s,en,ru,uz,items,text,type});
+const R1='Ron was a train driver, but he does not work now. His wife Joan worked in an office in the mornings. Now they live in a small house near the sea. Fehim was born in Turkey. He worked in a restaurant as a waiter. His wife Elif was a teacher, not a chef, and now she makes dinner for the family every evening. Anna lives on the same street as Fehim and Elif. She is a nurse, and her mother is a nurse too.';
+const R2='Mike: I flew to Germany. I ate a lot of burgers and cakes, not much healthy food.\nAnya: I love being near the sea. On holiday I ate fish every day.\nJong Gi: I went to Mexico alone. I travelled around by bus and slept in hostels.\nCarla: I swam every morning, ate lots of salad and fruit, and read two books because I love reading.';
+const L1='Shane: I play basketball on Saturdays. I love pizza, but I can’t cook.\nFiona: I run ten kilometres a day. I don’t eat meat.\nRose: I go to work by car. I don’t do much exercise, but I eat vegetables.\nSam: I do exercise every morning. I eat fruit and vegetables.';
+const L2='Emily: On Saturday I went to the park. On Sunday I cleaned the house.\nPete: On Friday I was at home. On Sunday I saw my friends. I want to buy a car.';
+const G='Grammar',V='Vocabulary',Rd='Reading',W='Writing';
+const D=[
+T(G,'Put the words in order to make questions.','Составьте вопросы из слов.','So‘zlardan savol tuzing.',[q('you / work / do / Where _','Where do you work'),q('the / What / start / does / time / film _','What time does the film start'),q('go / 7.30 p.m. / Piotr / to / bed / Why / does / at _','Why does Piotr go to bed at 7.30 p.m.'),q('you / with / go / to / Who / do / school _','Who do you go to school with'),q('you / shower / have / a / When / do _','When do you have a shower'),q('Elena / What / breakfast / does / have / for _','What does Elena have for breakfast'),q('you / How / in / Japanese / do / say / ‘thank you’ _',"How do you say 'thank you' in Japanese")]),
+T(G,'Complete with was, wasn’t, were or weren’t.','Вставьте was, wasn’t, were, weren’t.','was, wasn’t, were yoki weren’t qo‘ying.',[q('A: Where _ you yesterday?','were'),q('B: I _ at home.','was'),q('There _ a lot of snow','was'),q('and there _ any trains to my office.',"weren't|were not"),q('A: Oh yes! It _ a very nice day yesterday.',"wasn't|was not"),q('The snow _ very bad.','was'),q('I _ late to work because of the weather.','was')]),
+T(G,'Use the past simple of the verb in brackets.','Поставьте глагол в Past Simple.','Fe’lni Past Simple shaklida yozing.',[q('Yesterday I _ (cook) dinner for my friends.','cooked'),q('In the morning I _ (go) to the supermarket','went'),q('and _ (buy) some fish and vegetables.','bought'),q('I _ (not make) dessert, though.',"didn't make|did not make"),q('We _ (eat) fruit.','ate'),q('My friends _ (enjoy) everything!','enjoyed')]),
+T(V,'Choose the correct words.','Выберите правильное слово.','To‘g‘ri so‘zni tanlang.',[q('London is _ city.','an amazing','a amazing|an amazing|amazing'),q('My coffee is _.','hot','fast|hot|rich'),q('I have lots of money. I’m _.','rich','rich|poor|hungry'),q('Lionel Messi is a _ footballer.','famous','quiet|famous|expensive'),q('My mum is number one! She’s the _.','best','good|better|best'),q('I have a cold so I feel _ at the moment.','terrible','positive|terrible|great')]),
+T(V,'Complete with do, go or play.','Вставьте do, go или play.','do, go yoki play qo‘ying.',[q('George and Sam always _ for a run before work.','go'),q('We _ cricket on Sundays in the park.','play'),q('Oliver and Indira _ to the gym in the mornings.','go'),q('Do you want to _ tennis tomorrow?','play'),q('Jan and Taya _ for a walk with their dogs at the weekends.','go'),q('We _ yoga on Mondays and Thursdays.','do')]),
+T(V,'Write the whole transport word.','Напишите слово-транспорт целиком.','Transport nomini to‘liq yozing.',[q('Noah doesn’t have a car, but he has a b•k•. _','bike'),q('There is a ••s to the city centre at 10.30: _','bus'),q('I drive my c•• to work every day. _','car'),q('People travel by b••t on the sea. _','boat'),q('My town has a t••m, but no trains. _','tram'),q('Let’s take a t••i to the cinema. _','taxi'),q('It’s quick to travel abroad by p•••e. _','plane'),q('Many cities have a s••w••. _','subway')]),
+T(V,'Put the conversation in order (1–5).','Расставьте фразы по порядку.','Gaplarni tartib bilan joylang.',['D','B','A','E','C'].map((a,i)=>q((i+1)+' _',a,'A|B|C|D|E')),'A What’s wrong?\nB I don’t feel very well.\nC Oh no! Poor you!\nD How are you?\nE I’ve got a stomachache.'),
+T(V,'Use the words in the box. Two are extra.','Вставьте слова из рамки. Два лишних.','Ramkadagi so‘zlarni qo‘ying. Ikkitasi ortiqcha.',[q('A: Could I have a _ to Dublin, please?','ticket'),q('A: What time’s the _ train?','next'),q('B: It leaves from _ 11.','platform'),q('A: How _ is it?','much'),q('B: It’s €17.50. A: _ you.','thank')],'ticket, next, platform, much, thank, have, time'),
+T(Rd,'Read. Complete with ONE word.','Прочитайте и впишите ОДНО слово.','O‘qing va BITTA so‘z yozing.',[q('Shane plays basketball on _.','Saturdays|Saturday'),q('Shane loves to eat _.','pizza'),q('Fiona _ ten kilometres a day.','runs'),q('Rose goes to work by _.','car'),q('Sam does exercise every _.','morning')],L1),
+T(Rd,'True or False?','Верно или неверно?','To‘g‘ri yoki noto‘g‘ri?',[tf('Shane can’t cook.','TRUE'),tf('Fiona doesn’t eat meat.','TRUE'),tf('Rose does lots of exercise.','FALSE'),tf('Rose doesn’t eat vegetables.','FALSE'),tf('Sam eats fruit and vegetables.','TRUE')],L1),
+T(Rd,'Read. Choose the correct words.','Прочитайте и выберите.','O‘qing va tanlang.',[q('On Saturday, Emily went to the _.','park','park|cinema|beach'),q('Emily _ on Sunday.','cleaned the house','cooked lunch|cleaned the house|did yoga'),q('Pete was at _ on Friday.','home','work|home|school'),q('On Sunday, he saw his _.','friends','parents|friends|boss'),q('Pete wants to buy _.','a car','a bike|a car|a computer')],L2),
+T(Rd,'True or False?','Верно или неверно?','To‘g‘ri yoki noto‘g‘ri?',[tf('Ron is a train driver now.','FALSE'),tf('Joan worked in the afternoons.','FALSE'),tf('Fehim was born in Turkey.','TRUE'),tf('Elif was a chef.','FALSE'),tf('Elif makes dinner for the family.','TRUE')],R1),
+T(Rd,'Complete with ONE word from the text.','Впишите ОДНО слово из текста.','Matndan BITTA so‘z yozing.',[q('Joan worked in an _.','office'),q('Ron and Joan live near the _.','sea'),q('Fehim worked in a _.','restaurant'),q('Anna lives on the same _ as Fehim and Elif.','street'),q('Anna has the same job as her _.','mother|mum')],R1),
+T(Rd,'Answer with ONE word from the text.','Ответьте ОДНИМ словом из текста.','Matndan BITTA so‘z bilan javob bering.',[q('How did Mike travel? He _.','flew'),q('What did Anya eat on holiday? _','fish'),q('How did Jong Gi travel? By _.','bus'),q('Where did Jong Gi sleep? In _.','hostels'),q('What did Carla do in the mornings? She _.','swam')],R2),
+T(Rd,'True or False?','Верно или неверно?','To‘g‘ri yoki noto‘g‘ri?',[tf('Mike ate lots of healthy food.','FALSE'),tf('Anya likes to be near the sea.','TRUE'),tf('Jong Gi went on holiday with friends.','FALSE'),tf('Carla ate healthy food.','TRUE'),tf('Carla doesn’t like books.','FALSE')],R2),
+T(W,'Correct the word in CAPITALS. Write only the new word.','Исправьте слово, написанное ЗАГЛАВНЫМИ. Напишите только новое.','KATTA harfli so‘zni tuzating. Faqat yangi so‘zni yozing.',[q('Ning went home BUT did her homework. _','and'),q('Vijay bought some jeans, sunglasses BUT a T-shirt. _','and'),q('Yesterday, Elena did yoga. THAN she had a shower. _','then'),q('Hana had breakfast, AND she didn’t eat eggs. _','but'),q('Paolo is 22 and SHE comes from Italy. _','he')]),
+T(W,'Write a blog post about being healthy (about 50 words).','Напишите пост о здоровом образе жизни (около 50 слов).','Sog‘lom turmush haqida post yozing (taxminan 50 so‘z).',[],'','essay')];
+const WHY=[['Вопрос: вопросительное слово + do/does + подлежащее + глагол.','Savol: so‘roq so‘zi + do/does + ega + fe’l.'],['was: I/he/she/it. were: you/we/they. В отрицании +n’t.','was: I/he/she/it. were: you/we/they. Inkorda n’t qo‘shiladi.'],['Правильные глаголы +ed; go-went, buy-bought, eat-ate. Отрицание: didn’t + глагол.','To‘g‘ri fe’llar +ed; go-went, buy-bought, eat-ate. Inkor: didn’t + fe’l.'],['Слово должно подходить по смыслу; перед гласным an.','So‘z ma’noga mos bo‘lsin; unli oldidan an.'],['play: игры с мячом; go: go for a run; do: yoga.','play: to‘pli o‘yinlar; go: go for a run; do: yoga.']];
+const KEY='maks-v1',$=document.getElementById('app');let S={lang:'ru',a:{},i:0,end:0,done:false},view='home';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=k=>L[S.lang][k],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[?.!,"]/g,'').replace(/(^|\s)'|'(\s|$)/g,' ').replace(/\bpm\b/g,'pm').replace(/\s+/g,' ').trim();
+const good=(x,v)=>x.a.some(a=>norm(a)===norm(v));
+const words=s=>(s.match(/[A-Za-z’']+/g)||[]).length;
+function essay(){const s=S.a['16-0']||'',n=words(s);if(!n)return 0;return Math.min(9,Math.round(n/50*9))+Math.min(3,(s.match(/[.!?]/g)||[]).length)+Math.min(3,new Set(s.toLowerCase().match(/health|food|eat|water|sleep|exercise|sport|fruit|vegetable|walk|run/g)).size)}
+const score=i=>D[i].type?essay():D[i].items.filter((x,j)=>good(x,S.a[i+'-'+j])).length,max=i=>D[i].type?15:D[i].items.length;
+const state=i=>{const n=D[i].type?1:D[i].items.length;let c=0;for(let j=0;j<n;j++)if((S.a[i+'-'+j]||'').trim())c++;return c==n?'done':c?'part':''};
+const time=()=>{const s=Math.max(0,Math.ceil((S.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const nums=()=>'<div class="nums card">'+D.map((_,i)=>`<button data-go="${i}" class="${S.done?(score(i)==max(i)?'done':'no'):state(i)} ${i==S.i?'cur':''}">${i+1}</button>`).join('')+'</div>';
+function task(i){const d=D[i],r=S.done;let h=nums()+`<div class="sec">${d.s}</div><div class="card"><b>${i+1}. ${d.en}</b><small>${d[S.lang]}</small></div>`;
+if(d.text)h+=`<div class="card" style="white-space:pre-line">${d.text}</div>`;
+if(d.type){const v=S.a[i+'-0']||'';h+=`<div class="card"><textarea data-k="${i}-0" ${r?'readonly':''}>${esc(v)}</textarea><small>${t('w')}: <span id="wc">${words(v)}</span></small>${r?`<p>${t('score')}: <b>${essay()}/15</b></p><small>${t('est')}</small><p>${t('sample')}: I try to be healthy. I eat fruit and vegetables every day and drink a lot of water. I don’t eat much fast food. I walk to school and play football at the weekend. I also sleep eight hours every night. These things help me feel happy and strong. What do you do?</p>`:''}</div>`}
+d.items.forEach((x,j)=>{const k=i+'-'+j,v=S.a[k]||'',ok=good(x,v),c=r?(ok?'ok':'no'):'',long=i==0;
+const f=x.o?x.o.map(o=>`<button class="opt ${v==o?'on':''} ${r&&v==o?c:''}" data-k="${k}" data-v="${o}" ${r?'disabled':''}>${o}</button>`).join(''):`<input class="${long?'w':''} ${c}" data-k="${k}" value="${esc(v)}" ${r?'readonly':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${j+1}">`;
+h+=`<div class="card">${j+1}. ${x.t.replace(/(^|\s|: )_(?=$|\s|\.|,|\?)/,(m,p)=>p+f)}${r?`<div class="${ok?'fix':'x'}">${ok?'✓':'✗'} ${t('you')}: ${esc(v)||t('none')}</div>${ok?'':`<div class="fix">${t('right')}: ${x.a[0]}</div>`}`:''}</div>`});
+if(r&&WHY[i])h+=`<div class="card">${WHY[i][S.lang=='ru'?0:1]}</div>`;return h}
+function render(){let h=`<header>${view=='home'?'<span></span>':'<button data-act="home" aria-label="exit">✕</button>'}<b>Max Variant A1</b><span id="tm">${view=='task'&&!S.done?time():''}</span></header><main>`,n='';
+if(view=='home')h+=`<div class="card"><h1>Max Variant A1</h1><button class="opt ${S.lang=='ru'?'on':''}" data-lang="ru">Русский</button><button class="opt ${S.lang=='uz'?'on':''}" data-lang="uz">O‘zbekcha</button><p>${t('info')}</p></div>`,n=`<button class="btn" data-act="start">${S.done?t('res'):S.end?t('cont'):t('start')}</button>`;
+if(view=='task'){h+=(S.done?'':`<small>✓ ${t('saved')} <span id="warn" class="x"></span></small>`)+task(S.i);n=`<button class="btn alt" data-go="${S.i-1}" ${S.i?'':'disabled'}>${t('prev')}</button>`+(S.i<16?`<button class="btn" data-go="${S.i+1}">${t('next')}</button>`:`<button class="btn" data-act="${S.done?'result':'ask'}">${S.done?t('res'):t('fin')}</button>`)}
+if(view=='ask'){const e=D.map((_,i)=>state(i)=='done'?0:i+1).filter(Boolean);h+=`<div class="card"><p>${e.length?t('empty')+e.join(', '):t('all')}</p><p><b>${t('sure')}</b></p></div>`;n=`<button class="btn alt" data-go="${S.i}">${t('back')}</button><button class="btn" data-act="finish">${t('fin')}</button>`}
+if(view=='result'){const s=D.reduce((a,_,i)=>a+score(i),0),p=Math.floor(s*100/105),[c,l]=p<60?['var(--bad)',t('fail')]:p<80?['var(--g)',t('pass')]:['#a87900',t('gold')];
+h+=`<div class="card res" style="background:${c}"><b>${p}%</b>${l}<div>${s} / 105</div></div><div class="card">${D.map((d,i)=>`<div>${i+1}. ${d.s}: <span class="${score(i)==max(i)?'fix':'x'}">${score(i)}/${max(i)}</span></div>`).join('')}</div>`;n=`<button class="btn alt" data-act="reset">${t('again')}</button><button class="btn" data-go="0">${t('check')}</button>`}
+$.innerHTML=h+'</main><nav>'+n+'</nav>'}
+function finish(){S.done=true;view='result';save();render();scrollTo(0,0)}
+let sureExit=false;
+$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.k){if(S.done)return;S.a[d.k]=d.v;save();const y=scrollY;render();scrollTo(0,y);return}
+if(d.lang){S.lang=d.lang;document.documentElement.lang=d.lang}
+else if(d.go!==undefined){S.i=+d.go;view='task';scrollTo(0,0)}
+else if(d.act=='start'){if(S.done)view='result';else{if(!S.end)S.end=Date.now()+36e5;view='task'}}
+else if(d.act=='finish')return finish();
+else if(d.act=='reset'){S={lang:S.lang,a:{},i:0,end:0,done:false};view='home'}
+else view=d.act;
+save();render()});
+$.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||S.done)return;S.a[k]=e.target.value;save();const w=document.getElementById('wc');if(w)w.textContent=words(e.target.value);
+const i=S.i,btn=$.querySelector(`.nums [data-go="${i}"]`);if(btn)btn.className=state(i)+' cur'});
+setInterval(()=>{if(!S.end||S.done)return;if(Date.now()>=S.end)return finish();const m=document.getElementById('tm'),w=document.getElementById('warn');if(m&&view!='home')m.textContent=time();if(w&&S.end-Date.now()<3e5)w.textContent=t('five')},1000);
+render();
+</script></body></html>
